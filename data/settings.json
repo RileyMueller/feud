@@ -1,0 +1,50 @@
+{
+  "title": "Family Feud",
+  "teams": [
+    {
+      "name": "Alpha",
+      "color": "#e4572e"
+    },
+    {
+      "name": "Omega",
+      "color": "#2e86de"
+    }
+  ],
+  "buzzKeys": [
+    [
+      "KeyQ"
+    ],
+    [
+      "KeyP"
+    ]
+  ],
+  "win": {
+    "mode": "points",
+    "target": 300,
+    "pointsMultipliers": [
+      1,
+      1,
+      1,
+      2,
+      3
+    ],
+    "roundsMultipliers": [
+      1,
+      1,
+      2,
+      3
+    ],
+    "suddenDeathMultiplier": 3
+  },
+  "timerSeconds": 5,
+  "maxAnswers": 8,
+  "sound": true,
+  "fallback": {
+    "minAnswers": 4,
+    "maxAnswers": 8,
+    "excludeTags": [
+      "adult"
+    ],
+    "includeTags": []
+  }
+}

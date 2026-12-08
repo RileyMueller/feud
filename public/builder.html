@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder · Survey Showdown</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">Survey Showdown</span>
+  <nav><a href="/host">Game</a><a href="/builder" class="on">Builder</a><a href="/setup">Setup</a></nav>
+  <span class="spacer"></span>
+  <span class="muted small" id="poolInfo"></span>
+</div>
+
+<div id="layout">
+  <!-- playlists -->
+  <section class="panel col" id="plCol">
+    <h2>Playlists</h2>
+    <button class="primary" id="newPl">+ New playlist</button>
+    <div id="plList"></div>
+  </section>
+
+  <!-- current playlist -->
+  <section class="panel col" id="curCol">
+    <div id="curHead"></div>
+    <div id="curList"></div>
+  </section>
+
+  <!-- question browser -->
+  <section class="panel col" id="browseCol">
+    <div class="row">
+      <input type="search" id="q" placeholder="Search questions…" style="flex:1">
+      <label class="small"><input type="checkbox" id="answersToo"> search answers too</label>
+    </div>
+    <div class="row filters">
+      <label>Answers <input type="number" id="min" min="1" max="12" value="4" style="width:56px"> to <input type="number" id="max" min="1" max="99" value="8" style="width:56px"></label>
+      <select id="source"><option value="">All sources</option></select>
+      <label class="small"><input type="checkbox" id="unplayed"> never played</label>
+      <label class="small"><input type="checkbox" id="edited"> edited/custom only</label>
+    </div>
+    <div class="tagbar"><span class="small muted">Tags (click: include → exclude → off):</span> <span id="tagChips"></span></div>
+    <div class="row">
+      <button class="primary" id="suggestBtn">🎲 Suggest 5</button>
+      <button id="newQ">+ Write a question</button>
+      <span class="spacer"></span>
+      <button id="bulkTagBtn" title="Add or remove a tag on every question that matches the current search">🏷 Tag all results…</button>
+    </div>
+    <div id="suggestions"></div>
+    <div class="small muted" id="resultCount"></div>
+    <div id="results"></div>
+    <button id="more" style="display:none;width:100%">Load more</button>
+  </section>
+</div>
+
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <div class="dhead"><b id="editTitle">Edit question</b><span class="small muted" id="editSource"></span></div>
+    <div class="dbody">
+      <label class="lbl">Question</label>
+      <textarea id="eQuestion" rows="2" style="width:100%"></textarea>
+      <label class="lbl">Tags <span class="muted small">(comma separated, e.g. christmas, adult)</span></label>
+      <input type="text" id="eTags" list="tagList" style="width:100%">
+      <datalist id="tagList"></datalist>
+      <label class="lbl">Answers <span class="muted small">(sorted by points when saved; the board shows the top 8)</span></label>
+      <table id="eAnswers"><thead><tr><th>#</th><th>Answer</th><th>Points</th><th>Also accept <span class="muted small">(host hint)</span></th><th></th></tr></thead><tbody></tbody></table>
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="eAdd">+ Add answer</button>
+        <button type="button" id="eTrim">Keep top 8 only</button>
+        <span class="muted small" id="eTotal"></span>
+      </div>
+      <details id="eOriginalBox" style="margin-top:12px"><summary class="small muted">Original imported version</summary><div id="eOriginal" class="small muted"></div></details>
+    </div>
+    <div class="dfoot">
+      <button type="button" class="danger" id="eDelete">Delete question</button>
+      <button type="button" id="eRevert">Revert to original</button>
+      <span class="spacer" style="flex:1"></span>
+      <button type="button" id="eCancel">Cancel</button>
+      <button type="submit" class="primary" id="eSave">Save</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="builder.js"></script>
+</body>
+</html>

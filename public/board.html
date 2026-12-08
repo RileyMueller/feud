@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board · Survey Showdown</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div id="roundInfo"></div>
+    <div id="question"></div>
+  </header>
+  <main id="main">
+    <section class="team" id="team0"></section>
+    <section id="center">
+      <div id="pot"><span class="label">Points on the board</span><span id="potValue">0</span></div>
+      <div id="tiles"></div>
+    </section>
+    <section class="team" id="team1"></section>
+  </main>
+  <footer id="message"></footer>
+
+  <div id="lobby" class="screen"></div>
+  <div id="gameover" class="screen"></div>
+  <div id="strikes"></div>
+  <div id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="track"/><circle cx="50" cy="50" r="44" class="bar" id="timerBar"/></svg><span id="timerText"></span></div>
+  <canvas id="confetti"></canvas>
+</div>
+
+<div id="startOverlay">
+  <div class="card">
+    <h1>TV Board</h1>
+    <p>Drag this window onto the TV, then click below. The click turns on sound.</p>
+    <button id="startBtn">Start board (full screen)</button>
+    <button id="startHereBtn" class="ghost">Start without full screen</button>
+    <p class="hint">Tip: keep the <b>host console</b> focused on the laptop. Buzzer keys work in either window.<br>Press <b>F</b> here any time to toggle full screen.</p>
+  </div>
+</div>
+<div id="offline">Reconnecting to the game server…</div>
+<script type="module" src="board.js"></script>
+</body>
+</html>

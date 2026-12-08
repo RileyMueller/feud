@@ -1,0 +1,14 @@
+{
+  "name": "survey-showdown",
+  "version": "1.0.0",
+  "description": "Family survey game show: TV board + host console, keyboard/USB buzzers, playlist builder.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "import": "node scripts/import.js",
+    "import:refresh": "node scripts/import.js --refresh",
+    "test": "node --test test/"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "mf-9f2a5c5ff1": {
+    "question": "Name a place that always has a pay phone",
+    "answers": [
+      {
+        "text": "Restaurant",
+        "points": 26
+      },
+      {
+        "text": "Gas Station",
+        "points": 24
+      },
+      {
+        "text": "Airport",
+        "points": 22
+      },
+      {
+        "text": "Hospital",
+        "points": 7
+      },
+      {
+        "text": "Hotel",
+        "points": 6
+      },
+      {
+        "text": "Mall",
+        "points": 6
+      },
+      {
+        "text": "Grocery",
+        "points": 4
+      }
+    ],
+    "tags": [
+      "dated"
+    ]
+  }
+}

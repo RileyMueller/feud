@@ -1,0 +1,12 @@
+{
+  "_comment": "Applied by `npm run import`. Each tag lists regexes (case-insensitive, word-bounded) checked against the question text; tags under answersToo also check the answers. Your own tag edits in the builder always win over these.",
+  "rules": {
+    "christmas": ["christmas", "x-?mas", "santa'?s?", "reindeer", "elf", "elves", "mistletoe", "stockings?", "ornaments?", "north pole", "snowm[ae]n", "sleigh", "eggnog", "nativity", "carol(s|ing|ers)?", "gingerbread", "candy canes?", "wreaths?"],
+    "holiday": ["thanksgiving", "halloween", "trick or treat", "easter", "valentine'?s?", "new year'?s?", "hanukk?ah", "holidays?", "fourth of july", "4th of july", "independence day", "mother'?s day", "father'?s day", "st\\.? patrick'?s"],
+    "winter": ["winter", "snow", "snowing", "sled(ding)?", "ski(ing)?", "ice skat(e|ing)", "blizzard", "freezing"],
+    "adult": ["sex", "sexy", "sexual", "naked", "nude", "nudist", "lingerie", "strip(per|club|tease)", "condoms?", "orgasm", "affair", "cheat(ing|ed)? on", "mistress", "one night stand", "make love", "making love", "in bed", "playboy", "viagra", "skinny dipping", "hooters", "kinky", "booty", "breasts?", "boobs?", "porn", "foreplay", "erotic", "seduc(e|tive)", "frisky", "naughty", "bedroom eyes", "spank", "virgin(ity)?", "pick[- ]?up lines?"],
+    "drinking": ["drunk", "beer", "wine", "liquor", "booze", "hangover", "bartender", "cocktails?", "vodka", "whiskey", "tequila", "champagne", "bar ?hopping", "intoxicated"],
+    "kids": ["kids?", "child(ren)?", "toys?", "cartoons?", "playground", "school ?bus", "kindergarten", "babysit(ter|ting)?", "recess"]
+  },
+  "answersToo": ["adult", "drinking"]
+}

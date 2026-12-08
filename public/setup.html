@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup · Survey Showdown</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  main { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dim); }
+  label.f input, label.f select { color: var(--ink); }
+  .teamBox { border: 2px solid var(--c); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .keys { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 34px; }
+  .keys .k { display: inline-flex; gap: 6px; align-items: center; padding: 4px 8px; border-radius: 8px; background: #100e22; border: 1px solid var(--line); }
+  .keys .k button { padding: 0 6px; border: 0; background: transparent; color: var(--dim); }
+  .lamp { height: 54px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; letter-spacing: .1em; background: #100e22; border: 1px solid var(--line); color: var(--dim); transition: background .1s; }
+  .lamp.lit { background: var(--c); color: #fff; box-shadow: 0 0 24px var(--c); }
+  .learning { outline: 2px dashed var(--gold); animation: blink 1s infinite; }
+  @keyframes blink { 50% { outline-color: transparent; } }
+  .savebar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 30%); display: flex; gap: 10px; justify-content: flex-end; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">Survey Showdown</span>
+  <nav><a href="/host">Game</a><a href="/builder">Builder</a><a href="/setup" class="on">Setup</a></nav>
+</div>
+<main>
+  <section class="panel">
+    <h2>Teams &amp; buzzers</h2>
+    <p class="small muted">Click <b>Learn a key</b>, then press the keyboard key or hit the USB buzzer you want that team to use. A team can have several keys. Then test: press the buzzers and watch the lights, and try them together to check they both register.</p>
+    <div class="grid2" id="teams"></div>
+  </section>
+
+  <section class="panel">
+    <h2>How the game is won</h2>
+    <div class="grid2">
+      <label class="f">Win rule
+        <select id="mode"><option value="points">First team to a target score</option><option value="rounds">Fixed number of rounds</option></select></label>
+      <label class="f mode-points">Target score <input type="number" id="target" min="10" step="10"></label>
+      <label class="f mode-points">Point multipliers by round <input type="text" id="pointsMult" placeholder="1, 1, 1, 2, 3">
+        <span class="small">Round 1 uses the first number, and so on. After the list ends, the last number repeats.</span></label>
+      <label class="f mode-rounds">Rounds and their multipliers <input type="text" id="roundsMult" placeholder="1, 1, 2, 3">
+        <span class="small">One number per round: "1, 1, 2, 3" = 4 rounds, with double and triple points at the end. If tied, sudden death.</span></label>
+      <label class="f">Sudden-death multiplier <input type="number" id="sdMult" min="1" max="10"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Game options</h2>
+    <div class="grid2">
+      <label class="f">Show title (TV title screen) <input type="text" id="title"></label>
+      <label class="f"><span>Timer length in seconds (start it with <kbd>T</kbd>)</span> <input type="number" id="timerSeconds" min="1" max="120"></label>
+      <label class="f">Max answers on the board <input type="number" id="maxAnswers" min="1" max="8"></label>
+      <label class="f">Sound effects on the TV <select id="sound"><option value="true">On</option><option value="false">Off</option></select></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>When the playlist runs out</h2>
+    <p class="small muted">Random questions are picked using these filters. Questions you've never played are picked first.</p>
+    <div class="grid2">
+      <label class="f">Minimum answers <input type="number" id="fbMin" min="1" max="12"></label>
+      <label class="f">Maximum answers <input type="number" id="fbMax" min="1" max="99"></label>
+      <label class="f">Never use questions tagged <input type="text" id="fbExclude" placeholder="adult, drinking"></label>
+      <label class="f">Only use questions tagged (optional) <input type="text" id="fbInclude" placeholder="christmas"></label>
+    </div>
+  </section>
+
+  <div class="savebar"><span class="small muted" id="saveState"></span><button class="primary big" style="width:auto" id="save">Save settings</button></div>
+</main>
+<script type="module">
+import { api, esc, keyLabel, toast } from './common.js';
+const $ = (id) => document.getElementById(id);
+let s = await api('/api/settings');
+let learning = null; // team index waiting for a key
+let dirty = false;
+const lists = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
+const nums = (v) => lists(v).map(Number).filter((n) => n > 0);
+
+function renderTeams() {
+  $('teams').innerHTML = s.teams.map((t, i) => `
+    <div class="teamBox" style="--c:${esc(t.color)}">
+      <div class="row"><input type="text" data-name="${i}" value="${esc(t.name)}" style="flex:1;font-weight:700">
+        <input type="color" data-color="${i}" value="${esc(t.color)}" title="Team color"></div>
+      <div class="keys">${s.buzzKeys[i].map((k, j) => `<span class="k"><kbd>${esc(keyLabel(k))}</kbd><span class="small muted">${esc(k)}</span><button data-delkey="${i}:${j}" title="Remove">✕</button></span>`).join('') || '<span class="small muted">No buzzer key yet</span>'}</div>
+      <button data-learn="${i}" class="${learning === i ? 'learning' : ''}">${learning === i ? 'Press the key or buzzer now… (Esc cancels)' : '+ Learn a key'}</button>
+      <div class="lamp" id="lamp${i}">BUZZER TEST</div>
+    </div>`).join('');
+}
+function fill() {
+  const w = s.win;
+  $('mode').value = w.mode; $('target').value = w.target;
+  $('pointsMult').value = w.pointsMultipliers.join(', '); $('roundsMult').value = w.roundsMultipliers.join(', ');
+  $('sdMult').value = w.suddenDeathMultiplier;
+  $('title').value = s.title; $('timerSeconds').value = s.timerSeconds; $('maxAnswers').value = s.maxAnswers; $('sound').value = String(s.sound);
+  $('fbMin').value = s.fallback.minAnswers || ''; $('fbMax').value = s.fallback.maxAnswers || '';
+  $('fbExclude').value = (s.fallback.excludeTags || []).join(', '); $('fbInclude').value = (s.fallback.includeTags || []).join(', ');
+  modeVis(); renderTeams();
+}
+function modeVis() {
+  document.querySelectorAll('.mode-points').forEach((e) => e.classList.toggle('hide', $('mode').value !== 'points'));
+  document.querySelectorAll('.mode-rounds').forEach((e) => e.classList.toggle('hide', $('mode').value !== 'rounds'));
+}
+function markDirty() { dirty = true; $('saveState').textContent = 'Unsaved changes'; }
+
+window.addEventListener('keydown', (e) => {
+  if (learning !== null) {
+    e.preventDefault();
+    if (e.code === 'Escape') { learning = null; renderTeams(); return; }
+    const owner = s.buzzKeys.findIndex((ks) => ks.includes(e.code));
+    if (owner >= 0 && owner !== learning) s.buzzKeys[owner] = s.buzzKeys[owner].filter((k) => k !== e.code);
+    if (!s.buzzKeys[learning].includes(e.code)) s.buzzKeys[learning].push(e.code);
+    toast(`${keyLabel(e.code)} is now ${s.teams[learning].name}'s buzzer`);
+    learning = null; markDirty(); renderTeams();
+    return;
+  }
+  if (e.target.matches('input, select')) return;
+  const t = s.buzzKeys.findIndex((ks) => ks.includes(e.code));
+  if (t >= 0) { e.preventDefault(); $('lamp' + t)?.classList.add('lit'); }
+});
+window.addEventListener('keyup', (e) => {
+  const t = s.buzzKeys.findIndex((ks) => ks.includes(e.code));
+  if (t >= 0) setTimeout(() => $('lamp' + t)?.classList.remove('lit'), 150);
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.learn !== undefined) { learning = Number(b.dataset.learn); b.blur(); renderTeams(); }
+  if (b.dataset.delkey) { const [i, j] = b.dataset.delkey.split(':').map(Number); s.buzzKeys[i].splice(j, 1); markDirty(); renderTeams(); }
+});
+document.addEventListener('input', (e) => {
+  const d = e.target.dataset;
+  if (d.name !== undefined) s.teams[d.name].name = e.target.value;
+  if (d.color !== undefined) { s.teams[d.color].color = e.target.value; e.target.closest('.teamBox').style.setProperty('--c', e.target.value); }
+  markDirty();
+});
+$('mode').onchange = modeVis;
+window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+$('save').onclick = async () => {
+  const pm = nums($('pointsMult').value), rm = nums($('roundsMult').value);
+  if (!pm.length || !rm.length) return toast('Multipliers need at least one number');
+  const patch = {
+    title: $('title').value.trim() || 'Survey Showdown',
+    teams: s.teams.map((t, i) => ({ name: t.name.trim() || `Team ${i + 1}`, color: t.color })),
+    buzzKeys: s.buzzKeys,
+    win: { mode: $('mode').value, target: Number($('target').value) || 300, pointsMultipliers: pm, roundsMultipliers: rm, suddenDeathMultiplier: Number($('sdMult').value) || 3 },
+    timerSeconds: Number($('timerSeconds').value) || 5,
+    maxAnswers: Math.min(8, Math.max(1, Number($('maxAnswers').value) || 8)),
+    sound: $('sound').value === 'true',
+    fallback: { minAnswers: Number($('fbMin').value) || 0, maxAnswers: Number($('fbMax').value) || 0, excludeTags: lists($('fbExclude').value), includeTags: lists($('fbInclude').value) },
+  };
+  s = await api('/api/settings', { method: 'PUT', body: patch });
+  dirty = false; $('saveState').textContent = 'Saved ✓'; fill();
+  toast('Saved. Changes apply to the current game right away.');
+};
+fill();
+</script>
+</body>
+</html>

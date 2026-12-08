@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host · Survey Showdown</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="host.css">
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">Survey Showdown</span>
+  <nav><a href="/host" class="on">Game</a><a href="/builder">Builder</a><a href="/setup">Setup</a></nav>
+  <span class="spacer"></span>
+  <button id="openBoard">Open TV board window</button>
+  <span class="dot" id="conn" title="Server connection"></span>
+</div>
+
+<div id="layout">
+  <section id="left">
+    <div class="panel" id="phasePanel">
+      <div id="phaseLine"></div>
+      <div id="guide"></div>
+    </div>
+    <div class="panel" id="qPanel">
+      <div id="qText"></div>
+      <div id="answers"></div>
+      <div class="row" id="answerTools">
+        <button id="missBtn" class="miss">✕ Wrong / strike <kbd>X</kbd></button>
+        <button id="timerBtn">⏱ Timer <kbd>T</kbd></button>
+        <button id="undoBtn">↶ Undo <kbd>Ctrl Z</kbd></button>
+      </div>
+    </div>
+    <div class="panel" id="upcomingPanel"><h3>Coming up</h3><div id="upcoming"></div></div>
+  </section>
+
+  <section id="right">
+    <div class="panel" id="actions"></div>
+    <div class="panel" id="scores"></div>
+    <details class="panel" id="overrides">
+      <summary>Host overrides</summary>
+      <div id="overrideBody"></div>
+    </details>
+    <div class="panel" id="newGame">
+      <h3>New game</h3>
+      <div class="row">
+        <select id="playlistSel"></select>
+        <button id="newGameBtn">Start new game</button>
+      </div>
+      <p class="small muted" id="ruleSummary"></p>
+    </div>
+    <div class="panel small muted" id="keys">
+      <h3>Keyboard</h3>
+      <div><kbd>Space</kbd> next step (the gold button) · <kbd>1</kbd>–<kbd>8</kbd> reveal / judge an answer · <kbd>X</kbd> wrong answer · <kbd>T</kbd> timer · <kbd>Ctrl Z</kbd> undo</div>
+      <div id="buzzKeysInfo" style="margin-top:6px"></div>
+    </div>
+  </section>
+</div>
+<script type="module" src="host.js"></script>
+</body>
+</html>
