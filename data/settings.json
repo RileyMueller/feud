@@ -3,11 +3,11 @@
   "teams": [
     {
       "name": "Alpha",
-      "color": "#e4572e"
+      "color": "#d9622b"
     },
     {
       "name": "Omega",
-      "color": "#2e86de"
+      "color": "#2a9d8f"
     }
   ],
   "buzzKeys": [

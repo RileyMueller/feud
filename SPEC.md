@@ -35,6 +35,17 @@ Original name, visuals and sounds; gameplay follows the classic format.
 - Animations: tile flips, big red X strikes, pot count-up, winner confetti.
 - Team names & colors on scoreboard.
 
+### Visual style (decided 2026-12-07)
+- **70s palette, clean modern layout.** Flat color blocks: no gradients, glows or textures.
+- Palette: espresso-brown background `#2a1a12`, cream text `#f6e7c8`, mustard `#f2b134`, burnt orange `#d9622b`, rust `#a8401f`, teal `#2a9d8f`, tomato red `#d63a2f` for strikes.
+- Default team colors: burnt orange vs teal (still configurable).
+- Type: **Fraunces** (heavy, `SOFT` 100) for display text, **Outfit** for labels and UI. Both are bundled in `public/fonts/` (OFL), so they work offline.
+- Signature accent: thin stacked mustard/orange/rust stripes, used only under the question, the title, and the laptop top bar.
+- Answer tiles: 3D flip kept; revealed face is mustard with brown ink, points on a brown block.
+- Strike: flat tomato rounded square with a cream ✕ that stamps in.
+- Motion: moderate. Snappy transitions and celebrations on reveal, buzz and round win; no endless pulsing loops.
+- The host, builder and setup pages share the palette and fonts, with a calmer layout.
+
 ## Questions & Playlists
 - **Question bank**: unified JSON format, imported from two GitHub sources (importers TBD) plus edits.
 - **Tags** on questions (e.g. `adult`, `christmas`); search/filter to include or exclude tags.

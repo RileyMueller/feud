@@ -10,24 +10,24 @@
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dim); }
   label.f input, label.f select { color: var(--ink); }
-  .teamBox { border: 2px solid var(--c); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .teamBox { border: 2px solid var(--c); border-radius: 16px; padding: 12px; display: grid; gap: 10px; background: color-mix(in srgb, var(--c) 12%, var(--panel)); }
   .keys { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 34px; }
-  .keys .k { display: inline-flex; gap: 6px; align-items: center; padding: 4px 8px; border-radius: 8px; background: #100e22; border: 1px solid var(--line); }
+  .keys .k { display: inline-flex; gap: 6px; align-items: center; padding: 4px 8px; border-radius: 8px; background: var(--sunk); border: 1px solid var(--line); }
   .keys .k button { padding: 0 6px; border: 0; background: transparent; color: var(--dim); }
-  .lamp { height: 54px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; letter-spacing: .1em; background: #100e22; border: 1px solid var(--line); color: var(--dim); transition: background .1s; }
-  .lamp.lit { background: var(--c); color: #fff; box-shadow: 0 0 24px var(--c); }
+  .lamp { height: 54px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; letter-spacing: .1em; background: var(--sunk); border: 1px solid var(--line); color: var(--dim); transition: background .1s; }
+  .lamp.lit { background: var(--c); color: var(--ink); }
   .learning { outline: 2px dashed var(--gold); animation: blink 1s infinite; }
   @keyframes blink { 50% { outline-color: transparent; } }
   .savebar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 30%); display: flex; gap: 10px; justify-content: flex-end; }
   .hide { display: none !important; }
-  code { background: #100e22; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  code { background: var(--sunk); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
   #soundTable { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
   #soundTable td, #soundTable th { padding: 6px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
   #soundTable th { color: var(--dim); font-weight: 500; font-size: 12px; }
   #soundTable .file { color: var(--green); }
   #soundTable .off { color: var(--red); }
   #soundTable button { padding: 2px 10px; }
-  .warn { padding: 8px 12px; border-radius: 8px; background: #4a3b10; color: var(--gold); font-size: 13px; margin-top: 8px; }
+  .warn { padding: 8px 12px; border-radius: 8px; background: #5a4214; color: var(--gold); font-size: 13px; margin-top: 8px; }
 </style>
 </head>
 <body>

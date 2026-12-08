@@ -38,7 +38,7 @@ let cursorT;
 window.addEventListener('mousemove', () => { document.body.style.cursor = ''; clearTimeout(cursorT); cursorT = setTimeout(() => (document.body.style.cursor = 'none'), 2000); });
 
 // ---------- rendering ----------
-function teamColor(i) { return state.settings.teams[i]?.color || (i ? '#2e86de' : '#e4572e'); }
+function teamColor(i) { return state.settings.teams[i]?.color || (i ? '#2a9d8f' : '#d9622b'); }
 
 function renderTeams() {
   const s = state;
@@ -206,7 +206,7 @@ function confetti(color) {
   const cv = $('confetti');
   const ctx = cv.getContext('2d');
   cv.width = innerWidth; cv.height = innerHeight;
-  const colors = [color, '#ffcc4d', '#ffffff', '#f29f1c', color];
+  const colors = [color, '#f2b134', '#f6e7c8', '#d9622b', '#2a9d8f', color];
   const parts = Array.from({ length: 260 }, () => ({
     x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.6, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4,
     r: 6 + Math.random() * 8, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3, c: colors[(Math.random() * colors.length) | 0],
