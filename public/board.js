@@ -1,5 +1,5 @@
 import { subscribe, installBuzzers, esc } from './common.js';
-import { sfx, unlock, setEnabled } from './sound.js';
+import { play, slotsFor, unlock, setEnabled, loadCustomSounds, stopAll } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 let state = null;
@@ -21,6 +21,9 @@ async function goFullscreen() {
   } catch { /* permission refused: fall through */ }
   try { await document.documentElement.requestFullscreen(); } catch { /* ignore */ }
 }
+loadCustomSounds();
+window.addEventListener('focus', loadCustomSounds);
+setInterval(loadCustomSounds, 20000); // pick up files dropped into sounds/ while the game runs
 $('startBtn').onclick = async () => { unlock(); $('startOverlay').remove(); await goFullscreen(); };
 $('startHereBtn').onclick = () => { unlock(); $('startOverlay').remove(); };
 // ?preview skips the start screen (no sound until you click somewhere)
@@ -152,10 +155,10 @@ function runTimer() {
     $('timerText').textContent = sec;
     $('timerBar').style.strokeDashoffset = String(276.5 * (1 - left / (t.seconds * 1000)));
     $('timer').classList.toggle('low', sec <= 3);
-    if (sec !== lastSecond && sec > 0 && lastSecond !== null) sfx.tick();
+    if (sec !== lastSecond && sec > 0 && lastSecond !== null) play(['tick']);
     lastSecond = sec;
     if (left <= 0) {
-      if (!timeUpPlayed) { timeUpPlayed = true; sfx.timeUp(); }
+      if (!timeUpPlayed) { timeUpPlayed = true; play(['timeUp']); }
       $('timerText').textContent = '0';
       setTimeout(() => { if (state.timer === t) $('timer').classList.remove('on'); }, 2500);
       return;
@@ -175,25 +178,26 @@ function showStrikes(count) {
 
 function pulse(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
-function handleEvent(ev) {
+// Visual effect for one event (sound is handled separately, by slot name).
+function showEvent(ev) {
   switch (ev.type) {
-    case 'buzz': sfx.buzz(); pulse($('team' + ev.team), 'buzzed'); break;
-    case 'buzzersOpen': sfx.buzzersOpen(); break;
-    case 'strike': sfx.strike(); showStrikes(ev.count); break;
-    case 'roundWin': setTimeout(() => sfx.roundWin(), 350); pulse($('team' + ev.team), 'won'); break;
-    case 'roundStart': sfx.roundStart(); break;
-    case 'gameOver': sfx.fanfare(); if (ev.winner !== 'tie') confetti(teamColor(ev.winner)); break;
+    case 'buzz': pulse($('team' + ev.team), 'buzzed'); break;
+    case 'strike': showStrikes(ev.count); break;
+    case 'roundWin': pulse($('team' + ev.team), 'won'); break;
+    case 'reveal': pulse($('tiles').children[ev.index], 'flash'); pulse($('pot'), 'bump'); break;
+    case 'revealQuiet': pulse($('tiles').children[ev.index], 'flash'); break;
+    case 'gameOver': if (ev.winner !== 'tie') confetti(teamColor(ev.winner)); break;
   }
 }
 
-function diffReveals() {
-  if (!prev?.question || !state.question || prev.question.id !== state.question.id) return;
-  state.question.answers.forEach((a, i) => {
-    if (a.revealed && !prev.question.answers[i]?.revealed) {
-      a.by === 'host' ? sfx.revealQuiet() : sfx.reveal();
-      pulse($('tiles').children[i], 'flash');
-      if (a.by !== 'host') pulse($('pot'), 'bump');
-    }
+// One host action can produce several events (e.g. a strike, then the other team wins the face-off).
+// Space their sounds out so they don't pile on top of each other.
+const SOUND_GAP_MS = 650;
+function handleEvents(events) {
+  if (events.some((e) => ['newGame', 'lobby', 'roundStart'].includes(e.type))) { stopAll(); loadCustomSounds(); }
+  events.forEach((ev, i) => {
+    showEvent(ev);
+    setTimeout(() => play(slotsFor(ev)), i * SOUND_GAP_MS);
   });
 }
 
@@ -233,6 +237,6 @@ subscribe('board', (s) => {
   renderScreens();
   animateScores();
   if (JSON.stringify(prev?.timer) !== JSON.stringify(s.timer)) runTimer();
-  if (lastSeq !== null && s.event.seq > lastSeq && s.event.type !== 'undo') { diffReveals(); handleEvent(s.event); }
+  if (lastSeq !== null && s.event.seq > lastSeq) handleEvents((s.events || [s.event]).filter((e) => e.seq > lastSeq));
   lastSeq = s.event.seq;
 }, (online) => $('offline').classList.toggle('on', !online));

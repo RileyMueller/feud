@@ -45,3 +45,5 @@
 #eAnswers td.ops button { padding: 3px 7px; font-size: 12px; }
 #eAnswers tr.over8 td { opacity: .5; }
 .empty { padding: 30px 10px; text-align: center; color: var(--dim); }
+#suggestions .q.current { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+button kbd { margin-left: 4px; }

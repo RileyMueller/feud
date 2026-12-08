@@ -8,10 +8,13 @@ import { Game } from './lib/game.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
+const SOUNDS = process.env.SOUNDS_DIR ? path.resolve(process.env.SOUNDS_DIR) : path.join(ROOT, 'sounds');
+const AUDIO_EXT = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.webm', '.flac', '.opus'];
 const PORT = Number(process.env.PORT) || 3141;
 const HOST = process.env.HOST || '127.0.0.1';
 
-const store = new Store(path.join(ROOT, 'data'));
+// DATA_DIR lets you run a second copy (e.g. for testing) without touching your real data.
+const store = new Store(process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data'));
 if (!store.list.length) console.warn('\n  No questions found. Run `npm run import` first.\n');
 
 // ---------- live updates (SSE) ----------
@@ -28,7 +31,8 @@ const game = new Game(store, broadcast);
 setInterval(() => { for (const c of clients) c.res.write(': ping\n\n'); }, 15000);
 
 // ---------- helpers ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME_AUDIO = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.webm': 'audio/webm', '.flac': 'audio/flac' };
+const MIME = { ...MIME_AUDIO, '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
@@ -88,6 +92,20 @@ async function route(req, res) {
     }
     if (p === '/api/state') return send(res, 200, game.hostState());
 
+    // custom sound files: sounds/<slot>.<ext> overrides a sound; sounds/<slot>.off silences it
+    if (p === '/api/sounds') {
+      fs.mkdirSync(SOUNDS, { recursive: true });
+      const files = {}, muted = [], ignored = [];
+      for (const f of fs.readdirSync(SOUNDS).sort()) {
+        const ext = path.extname(f).toLowerCase();
+        const slot = path.basename(f, path.extname(f));
+        if (ext === '.off') muted.push(slot);
+        else if (AUDIO_EXT.includes(ext)) files[slot] = '/sounds/' + encodeURIComponent(f);
+        else if (!/^readme/i.test(f) && !f.startsWith('.')) ignored.push(f);
+      }
+      return send(res, 200, { dir: SOUNDS, files, muted, ignored });
+    }
+
     // settings
     if (p === '/api/settings') {
       if (m === 'GET') return send(res, 200, store.settings);
@@ -145,7 +163,13 @@ async function route(req, res) {
     return send(res, 404, { error: 'Unknown endpoint' });
   }
 
-  // static
+  // static (sound files come from the sounds/ folder)
+  if (p.startsWith('/sounds/')) {
+    const f = path.join(SOUNDS, path.basename(decodeURIComponent(p)));
+    if (!AUDIO_EXT.includes(path.extname(f).toLowerCase()) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()], 'Cache-Control': 'no-cache' });
+    return fs.createReadStream(f).pipe(res);
+  }
   const file = PAGES[p] ? path.join(PUBLIC, PAGES[p]) : path.join(PUBLIC, path.normalize(p).replace(/^([/\\])+/, ''));
   if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });

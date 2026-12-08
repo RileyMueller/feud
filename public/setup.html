@@ -20,6 +20,14 @@
   @keyframes blink { 50% { outline-color: transparent; } }
   .savebar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 30%); display: flex; gap: 10px; justify-content: flex-end; }
   .hide { display: none !important; }
+  code { background: #100e22; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  #soundTable { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  #soundTable td, #soundTable th { padding: 6px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  #soundTable th { color: var(--dim); font-weight: 500; font-size: 12px; }
+  #soundTable .file { color: var(--green); }
+  #soundTable .off { color: var(--red); }
+  #soundTable button { padding: 2px 10px; }
+  .warn { padding: 8px 12px; border-radius: 8px; background: #4a3b10; color: var(--gold); font-size: 13px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -69,7 +77,18 @@
     </div>
   </section>
 
-  <div class="savebar"><span class="small muted" id="saveState"></span><button class="primary big" style="width:auto" id="save">Save settings</button></div>
+  <section class="panel" id="soundsPanel">
+    <h2>Sounds</h2>
+    <p class="small muted">To replace a sound, or add one where there isn't one, put an audio file named after its slot into this folder:<br>
+      <code id="soundDir"></code><br>
+      For example <code>strike.mp3</code> or <code>faceoffWon.wav</code> (mp3, wav, ogg, m4a, aac, webm, flac, opus).
+      More specific names win: <code>buzz-team1.mp3</code> plays for team 1, and <code>buzz.mp3</code> plays for everyone else.
+      An empty file named <code>strike.off</code> silences a slot. The TV board checks the folder every 20 seconds and at the start of each round. Nothing needs restarting.</p>
+    <div id="soundWarn"></div>
+    <table id="soundTable"></table>
+  </section>
+
+  <div class="savebar"><span class="small muted" id="saveState"></span><button class="primary big" style="width:auto" id="save">Save settings <kbd>Ctrl S</kbd></button></div>
 </main>
 <script type="module">
 import { api, esc, keyLabel, toast } from './common.js';
@@ -137,6 +156,7 @@ document.addEventListener('input', (e) => {
   markDirty();
 });
 $('mode').onchange = modeVis;
+window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); $('save').click(); } });
 window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
 $('save').onclick = async () => {
@@ -157,6 +177,43 @@ $('save').onclick = async () => {
   toast('Saved. Changes apply to the current game right away.');
 };
 fill();
+
+// ---------- sounds ----------
+import { SLOTS, play, unlock, loadCustomSounds } from './sound.js';
+const variantNames = (v) => v.flatMap((x) => {
+  const n = x.split(' ')[0];
+  if (n === 'reveal-1') return Array.from({ length: 8 }, (_, i) => `reveal-${i + 1}`);
+  return [n];
+});
+const isKnown = (n) => SLOTS.some(([name, , , v = []]) => name === n || variantNames(v).includes(n)) || /^roundStart-\d+$/.test(n);
+async function renderSounds() {
+  const r = await loadCustomSounds();
+  if (!r) return;
+  $('soundDir').textContent = r.dir;
+  const status = (n) => r.files[n] ? `<span class="file">${esc(decodeURIComponent(r.files[n].split('/').pop()))}</span>` : r.muted.includes(n) ? '<span class="off">silenced (.off)</span>' : '';
+  const warn = [
+    ...[...Object.keys(r.files), ...r.muted].filter((n) => !isKnown(n)).map((n) => `<b>${esc(n)}</b> doesn't match any slot name (check the spelling and capitals) so it is never played.`),
+    ...r.ignored.map((f) => `<b>${esc(f)}</b> isn't a supported audio type, so it's ignored.`),
+  ];
+  $('soundWarn').innerHTML = warn.map((w) => `<div class="warn">${w}</div>`).join('');
+  $('soundTable').innerHTML = `<tr><th>Slot (file name)</th><th>When it plays</th><th>Now plays</th><th>More specific names</th><th></th></tr>` +
+    SLOTS.map(([name, when, def, variants = []]) => {
+      const vs = variants.map((v) => { const n = v.split(' ')[0]; return `<div><code>${esc(v)}</code> ${status(n)}</div>`; }).join('');
+      const extra = variantNames(variants).filter((n) => r.files[n] || r.muted.includes(n)).filter((n) => !variants.some((v) => v.split(' ')[0] === n))
+        .map((n) => `<div><code>${esc(n)}</code> ${status(n)}</div>`).join('');
+      const roundExtras = name === 'roundStart' ? Object.keys(r.files).filter((n) => /^roundStart-\d+$/.test(n)).map((n) => `<div><code>${esc(n)}</code> ${status(n)}</div>`).join('') : '';
+      return `<tr><td><code>${name}</code></td><td>${esc(when)}</td>
+        <td>${status(name) || (def === 'built-in' ? '<span class="muted">built-in sound</span>' : '<span class="muted">nothing</span>')}</td>
+        <td>${vs}${extra}${roundExtras}</td>
+        <td><button data-test="${name}" title="Play it on this computer">▶</button></td></tr>`;
+    }).join('');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-test]');
+  if (b) { unlock(); play([b.dataset.test]); }
+});
+window.addEventListener('focus', renderSounds);
+renderSounds();
 </script>
 </body>
 </html>

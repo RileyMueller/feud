@@ -150,3 +150,18 @@ test('board state hides unrevealed answers and unshown question', () => {
   assert.equal(pub.question.answers[0].text, undefined);
   assert.equal(pub.queue, undefined);
 });
+
+test('every event of an action is kept, in order', () => {
+  const { d, s } = newGame();
+  d('startRound'); d('openBuzzers'); d('buzz', { team: 0 });
+  d('answer', { index: 2 }); d('miss'); // team 1 misses: strike X AND team 0 wins the face-off
+  assert.deepEqual(s().events.map((e) => e.type), ['strike', 'faceoffWon']);
+  d('choose', { play: false });
+  assert.deepEqual(s().events.map((e) => e.type), ['pass']);
+  d('miss'); d('miss'); d('miss');
+  assert.deepEqual(s().events.map((e) => e.type), ['strike', 'steal']);
+  d('miss');
+  assert.deepEqual(s().events.map((e) => e.type), ['strike', 'stealFail', 'roundWin']);
+  const seqs = s().events.map((e) => e.seq);
+  assert.deepEqual(seqs, [...seqs].sort((a, b) => a - b));
+});

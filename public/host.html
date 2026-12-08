@@ -26,8 +26,8 @@
       <div id="qText"></div>
       <div id="answers"></div>
       <div class="row" id="answerTools">
-        <button id="missBtn" class="miss">✕ Wrong / strike <kbd>X</kbd></button>
-        <button id="timerBtn">⏱ Timer <kbd>T</kbd></button>
+        <button id="missBtn" class="miss" data-hotkey="KeyX">✕ Wrong / strike</button>
+        <button id="timerBtn" data-hotkey="KeyT">⏱ Timer</button>
         <button id="undoBtn">↶ Undo <kbd>Ctrl Z</kbd></button>
       </div>
     </div>
@@ -51,7 +51,7 @@
     </div>
     <div class="panel small muted" id="keys">
       <h3>Keyboard</h3>
-      <div><kbd>Space</kbd> next step (the gold button) · <kbd>1</kbd>–<kbd>8</kbd> reveal / judge an answer · <kbd>X</kbd> wrong answer · <kbd>T</kbd> timer · <kbd>Ctrl Z</kbd> undo</div>
+      <div id="keyLegend"></div>
       <div id="buzzKeysInfo" style="margin-top:6px"></div>
     </div>
   </section>

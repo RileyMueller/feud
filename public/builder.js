@@ -167,15 +167,19 @@ function renderSuggestions() {
   if (!suggestions.length) { $('suggestions').innerHTML = ''; return; }
   const pending = suggestions.filter((s) => s.state === 'new').length;
   $('suggestions').innerHTML = `<div class="head"><b>Suggestions</b><span class="small muted">${pending} to decide</span><span class="spacer"></span>
-      <button class="primary" id="keepAll" ${pending ? '' : 'disabled'}>Keep all remaining</button>
-      <button id="nextFive">${pending ? 'Veto the rest & ' : ''}Next 5 ↻</button>
-      <button id="closeSug">Close</button></div>` +
-    suggestions.map((s) => card(s.q, {
-      cls: s.state,
-      actions: s.state === 'kept' ? '<button disabled>✓ Kept</button>'
-        : `<button class="primary" data-keep="${esc(s.q.id)}">✓ Keep</button><button data-veto="${esc(s.q.id)}">✕ Veto</button><button data-edit="${esc(s.q.id)}">✎ Edit / tag</button>`,
-    })).join('');
+      <button class="primary" id="keepAll" ${pending ? '' : 'disabled'}>Keep all remaining <kbd>A</kbd></button>
+      <button id="nextFive">${pending ? 'Veto the rest & ' : ''}Next 5 ↻ <kbd>N</kbd></button>
+      <button id="closeSug">Close <kbd>Esc</kbd></button></div>` +
+    suggestions.map((s) => {
+      const current = s === currentSuggestion();
+      return card(s.q, {
+        cls: s.state + (current ? ' current' : ''),
+        actions: s.state === 'kept' ? '<button disabled>✓ Kept</button>'
+          : `<button class="primary" data-keep="${esc(s.q.id)}">✓ Keep${current ? ' <kbd>K</kbd>' : ''}</button><button data-veto="${esc(s.q.id)}">✕ Veto${current ? ' <kbd>X</kbd>' : ''}</button><button data-edit="${esc(s.q.id)}">✎ Edit / tag${current ? ' <kbd>E</kbd>' : ''}</button>`,
+      });
+    }).join('');
 }
+const currentSuggestion = () => suggestions.find((s) => s.state === 'new');
 async function keep(ids) {
   if (!(await addToPlaylist(ids))) return;
   suggestions.forEach((s) => { if (ids.includes(s.q.id)) s.state = 'kept'; });
@@ -347,6 +351,33 @@ $('newPl').onclick = async () => {
   await loadPlaylists(p.id);
 };
 $('newQ').onclick = () => openEditor(null);
+
+// ---------- keyboard ----------
+// S suggest · K keep · X veto · E edit · A keep all · N next 5 · Esc close · / search · W write a question
+document.addEventListener('keydown', (e) => {
+  if ($('editDlg').open) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('editForm').requestSubmit(); }
+    return;
+  }
+  if (e.target.matches('input, textarea, select')) {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const cs = currentSuggestion();
+  const keys = {
+    Slash: () => $('q').focus(),
+    KeyS: () => suggest(),
+    KeyW: () => openEditor(null),
+    KeyK: () => cs && keep([cs.q.id]),
+    KeyX: () => cs && veto(cs.q.id),
+    KeyE: () => cs && openEditor(cs.q.id),
+    KeyA: () => suggestions.length && $('keepAll') && !$('keepAll').disabled && $('keepAll').click(),
+    KeyN: () => suggestions.length && $('nextFive').click(),
+    Escape: () => { suggestions = []; renderSuggestions(); },
+  };
+  if (keys[e.code]) { e.preventDefault(); keys[e.code](); }
+});
 $('suggestBtn').onclick = suggest;
 $('more').onclick = () => search(true);
 let deb;

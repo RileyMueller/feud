@@ -33,11 +33,28 @@ Press `Space` for the next step: the gold button always says what will happen.
 | Steal | Click the other team's answer if it's on the board, or press `X` if not. |
 | Round over | Press `Space` to reveal the remaining answers (no points), then `Space` again for the next round. |
 
-Other controls:
+Every button that has a hotkey shows it in a small key badge. A hotkey only works while its button is on screen and enabled, so it always does what the button says.
 
-- `T`: starts or stops the countdown on the TV. Set the length in Setup.
-- `Ctrl+Z`: undoes the last action. You can keep undoing, back through the whole game (including "New game").
-- The 👁 button next to an answer shows or hides it on the TV without changing any points.
+| Key | Does |
+|---|---|
+| `Space` | the gold "next step" button (and "winner plays" at play or pass) |
+| `1`–`8` | reveal or judge that answer |
+| `Shift`+`1`–`8` | show or hide that answer on the TV, no points |
+| `X` | wrong answer / strike / failed steal |
+| `←` / `→` | pick the left or right team: who buzzed first (manual), or who plays at play or pass |
+| `B` | open the buzzers |
+| `R` | restart the face-off |
+| `T` | start or stop the countdown |
+| `V` | show or hide the question on the TV |
+| `A` | reveal all answers (no points) |
+| `S` | swap in the next question |
+| `N` | skip to the next round |
+| `L` | title screen |
+| `Ctrl+Z` | undo. You can keep undoing, back through the whole game (including "New game"). |
+
+A team's buzzer key never works as a host hotkey. If you assign a buzzer to one of these keys, its badge disappears.
+
+Builder keys: `S` Suggest 5, `K` keep, `X` veto, `E` edit the highlighted suggestion, `A` keep all, `N` next 5, `Esc` close, `/` search, `W` write a question, `Ctrl+Enter` save in the editor. On Setup, `Ctrl+S` saves.
 - **Host overrides**: award the pot to either team, change who's playing, set strikes, set the multiplier, adjust scores or the pot, swap the question, restart the face-off, or end the game.
 - If the laptop or browser crashes, restart `npm start`. The game resumes where it left off, from `data/current-game.json`.
 
@@ -53,6 +70,10 @@ Open **Builder** (`/builder`):
 - **Write a question** adds your own custom question, such as a family inside joke.
 
 When a playlist runs out, questions are picked at random using the fallback filters in Setup, with never-played questions first.
+
+## Custom sounds
+
+Drop audio files into the `sounds/` folder, named after a sound slot, for example `strike.mp3`, `faceoffWon.wav` or `buzz-team1.mp3`. They replace the built-in sounds, and also cover moments that have no sound by default (play, pass, steal, title screen, and so on). The **Setup** page lists every slot with a ▶ test button and warns about misspelled file names. An empty `<slot>.off` file silences a slot. The board picks up new files within 20 seconds, with no restart. See `sounds/README.md`.
 
 ## Rules as implemented
 
@@ -90,4 +111,5 @@ Questions that appear in both sources are kept once, from MacEvelly. Points are 
 
 - **The board won't load from Windows while the server runs in WSL**: `localhost` forwarding normally works. If it doesn't, run `HOST=0.0.0.0 npm start` and use the address of the WSL machine.
 - **Buzzers do nothing**: buzzers only count while they're open (after you press "Open buzzers"). Make sure a browser window for the game has focus, and check the keys in Setup.
+- **Testing without touching your real game**: `PORT=3199 DATA_DIR=/some/copy SOUNDS_DIR=/some/folder npm start`.
 - **No sound**: click once anywhere on the board window. Browsers only allow sound after a click.

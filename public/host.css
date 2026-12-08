@@ -37,3 +37,5 @@ button.miss { background: #4b1520; border-color: #7a2f3c; font-weight: 700; colo
 #overrideBody { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 #overrideBody .lbl { font-size: 12px; color: var(--dim); width: 100%; }
 @media (max-width: 1000px) { #layout { grid-template-columns: 1fr; } }
+#keyLegend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#keyLegend .li { white-space: nowrap; }

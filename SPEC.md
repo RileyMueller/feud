@@ -67,6 +67,10 @@ Points are kept as given by the source (survey counts); the board shows the top 
 - Sources: MacEvelly/Family_Feud + ProtoQA (train, dev-scraped, dev-crowdsourced). Duplicate questions are kept from MacEvelly.
 - Auto-tags come from keyword rules in `data/autotags.json`. Your tag edits override them.
 
+- Hotkeys are declared on buttons (`data-hotkey`), so the key badge and the behavior always match.
+- Custom sounds: `sounds/<slot>.<ext>` overrides any slot. More specific names win (`strike-3` over `strike`). `<slot>.off` silences a slot.
+- One host action can produce several events (e.g. strike + face-off won). The board plays them all, about 0.65 s apart.
+
 ## Possible later additions
 - [ ] Fast Money as an optional finale.
 - [ ] Phone buzzers over Wi-Fi.
